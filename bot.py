@@ -159,4 +159,15 @@ if __name__ == "__main__":
             print("TOKEN INVALID:", json.dumps(me)[:200])
     except Exception:
         traceback.print_exc()
+    # keep-alive: ping own URL every 9 min so the Render free instance never spins down
+    _base = os.environ.get("RENDER_EXTERNAL_URL") or "https://wallpaper-bot-gyqc.onrender.com"
+    def _ping():
+        import time as _t
+        while True:
+            try:
+                requests.get(_base + "/", timeout=15)
+            except Exception:
+                pass
+            _t.sleep(540)
+    threading.Thread(target=_ping, daemon=True).start()
     poll()
